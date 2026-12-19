@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0e0e14">
+<title>Singo</title>
+<style>
+  :root{
+    --bg:#0e0e14; --card:#1a1a24; --card2:#22222e;
+    --accent:#7c5cff; --accent2:#ff5c9d; --ok:#3ddc97; --warn:#ffb454;
+    --text:#f2f2f7; --muted:#9a9aad; --danger:#ff5c5c;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    display:flex; flex-direction:column; min-height:100%;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    user-select:none;
+  }
+  header{
+    display:flex; align-items:center; justify-content:center;
+    padding:18px 16px 6px;
+  }
+  .logo{
+    font-size:26px; font-weight:800; letter-spacing:1px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .subtitle{text-align:center; color:var(--muted); font-size:12px; margin-top:2px;}
+  main{flex:1; padding:14px 16px 24px; display:flex; flex-direction:column; gap:14px; max-width:560px; margin:0 auto; width:100%;}
+  .card{
+    background:var(--card); border-radius:18px; padding:16px;
+    border:1px solid rgba(255,255,255,.05);
+  }
+  .stage-label{
+    font-size:11px; text-transform:uppercase; letter-spacing:1.5px;
+    color:var(--muted); margin-bottom:10px; font-weight:700;
+  }
+  /* ---- Recorder ---- */
+  .rec-wrap{display:flex; flex-direction:column; align-items:center; gap:14px;}
+  .mic-btn{
+    width:112px; height:112px; border-radius:50%; border:none; cursor:pointer;
+    background:radial-gradient(circle at 30% 30%,#8f73ff,#5a3fd6);
+    color:#fff; font-size:44px; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 8px 30px rgba(124,92,255,.45);
+    transition:transform .12s ease, box-shadow .12s ease, background .2s;
+    position:relative;
+  }
+  .mic-btn:active{transform:scale(.94);}
+  .mic-btn.recording{
+    background:radial-gradient(circle at 30% 30%,#ff7a9c,#d63f6a);
+    box-shadow:0 8px 30px rgba(255,92,157,.55);
+    animation:pulse 1.2s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,92,157,.55);}
+    70%{box-shadow:0 0 0 22px rgba(255,92,157,0);}
+    100%{box-shadow:0 0 0 0 rgba(255,92,157,0);}
+  }
+  .rec-status{font-size:14px; color:var(--muted); text-align:center;}
+  .rec-time{font-variant-numeric:tabular-nums; font-weight:700; color:var(--text); font-size:18px;}
+  .level-meter{
+    width:100%; height:10px; background:var(--card2); border-radius:6px; overflow:hidden;
+  }
+  .level-fill{
+    height:100%; width:0%; border-radius:6px;
+    background:linear-gradient(90deg,var(--ok),var(--warn),var(--danger));
+    transition:width .06s linear;
+  }
+  /* ---- Mood grid ---- */
+  .moods{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .mood-btn{
+    background:var(--card2); border:1px solid rgba(255,255,255,.06);
+    color:var(--text); border-radius:14px; padding:12px 6px; cursor:pointer;
+    font-size:13px; font-weight:600; display:flex; flex-direction:column;
+    align-items:center; gap:4px; transition:all .15s;
+  }
+  .mood-btn .emo{font-size:20px;}
+  .mood-btn.selected{
+    background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(255,92,157,.25));
+    border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;
+  }
+  .mood-btn:active{transform:scale(.96);}
+  /* ---- Buttons ---- */
+  .btn{
+    border:none; border-radius:14px; padding:15px; font-size:15px; font-weight:700;
+    cursor:pointer; width:100%; transition:transform .1s, opacity .2s;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff;}
+  .btn-secondary{background:var(--card2); color:var(--text); border:1px solid rgba(255,255,255,.07);}
+  .btn-ok{background:linear-gradient(135deg,#2fc98a,#1fa36e); color:#fff;}
+  .btn-row{display:flex; gap:10px;}
+  .btn-row .btn{flex:1;}
+  /* ---- Result / audio ---- */
+  audio{width:100%; border-radius:12px; margin-top:4px;}
+  .hidden{display:none !important;}
+  .converting{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    padding:16px; color:var(--muted); font-size:14px;
+  }
+  .spinner{
+    width:18px; height:18px; border:2px solid rgba(255,255,255,.2);
+    border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .hint{font-size:11px; color:var(--muted); text-align:center; line-height:1.5;}
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:#22222e; color:var(--text); padding:12px 18px; border-radius:12px;
+    font-size:13px; opacity:0; pointer-events:none; transition:all .3s;
+    border:1px solid rgba(255,255,255,.1); z-index:100; max-width:88vw; text-align:center;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">🎤 Singo</div>
+    <div class="subtitle">Speak it. Sing it.</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- STAGE 1: Record -->
+  <section class="card" id="stageRecord">
+    <div class="stage-label">1 · Record your voice</div>
+    <div class="rec-wrap">
+      <button class="mic-btn" id="micBtn" aria-label="Record">🎙️</button>
+      <div class="rec-status">
+        <span id="recStatusText">Tap the mic and start speaking</span>
+        <div class="rec-time" id="recTime">0.0s</div>
+      </div>
+      <div class="level-meter"><div class="level-fill" id="levelFill"></div></div>
+    </div>
+    <div class="btn-row" id="recordPlaybackRow" style="margin-top:14px; display:none;">
+      <button class="btn btn-secondary" id="playRawBtn">▶ Play raw</button>
+      <button class="btn btn-secondary" id="redoBtn">↺ Re-record</button>
+    </div>
+  </section>
+
+  <!-- STAGE 2: Mood -->
+  <section class="card hidden" id="stageMood">
+    <div class="stage-label">2 · Pick a mood</div>
+    <div class="moods" id="moodGrid">
+      <button class="mood-btn" data-mood="happy"><span class="emo">😄</span>Happy</button>
+      <button class="mood-btn" data-mood="sad"><span class="emo">😢</span>Sad</button>
+      <button class="mood-btn" data-mood="rap"><span class="emo">🎤</span>Rap</button>
+      <button class="mood-btn" data-mood="devotional"><span class="emo">🙏</span>Devotional</button>
+      <button class="mood-btn" data-mood="auto"><span class="emo">✨</span>Auto</button>
+      <button class="mood-btn selected" data-mood="happy"><span class="emo">😄</span>Happy</button>
+    </div>
+    <button class="btn btn-primary" id="convertBtn" style="margin-top:14px;">🎶 Convert to Song</button>
+  </section>
+
+  <!-- STAGE 3: Result -->
+  <section class="card hidden" id="stageResult">
+    <div class="stage-label">3 · Your song</div>
+    <div class="converting hidden" id="convertingBox">
+      <div class="spinner"></div> <span>Singing your words…</span>
+    </div>
+    <div id="resultBox" class="hidden">
+      <audio id="songAudio" controls></audio>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-ok" id="saveBtn">⬇ Save WAV</button>
+        <button class="btn btn-secondary" id="againBtn">↺ New song</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="hint">All processing happens on your device. No internet needed.</div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   Singo — single-file web-to-Android app
+   =========================================================
+   NOTE FOR ANDROID WRAPPER (WebView):
+   Your wrapper must:
+   1. Add RECORD_AUDIO permission in AndroidManifest.xml.
+   2. Implement WebChromeClient.onPermissionRequest() to grant
+      the mic permission to the WebView. Example snippet:
+
+      webView.setWebChromeClient(new WebChromeClient() {
+        @Override
+        public void onPermissionRequest(PermissionRequest request) {
+          request.grant(request.getResources());
+        }
+      });
+
+   3. Also ensure:
+      webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
+      webView.getSettings().setJavaScriptEnabled(true);
+   ========================================================= */
+
+(function(){
+'use strict';
+
+/* ---------- Tiny helpers ---------- */
+const $ = id => document.getElementById(id);
+const toast = (msg) => {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove('show'), 2200);
+};
+const fmtTime = s => s.toFixed(1) + 's';
+
+/* ---------- State ---------- */
+const state = {
+  mediaRecorder: null,
+  mediaStream: null,
+  chunks: [],
+  rawBlob: null,
+  audioCtx: null,
+  analyser: null,
+  levelRAF: null,
+  recStart: 0,
+  recTimer: null,
+  selectedMood: 'happy',
+  songBlobUrl: null,
+};
+
+/* ---------- UI refs ---------- */
+const micBtn = $('micBtn'), recStatusText = $('recStatusText'), recTime = $('recTime'),
+      levelFill = $('levelFill'), recordPlaybackRow = $('recordPlaybackRow'),
+      playRawBtn = $('playRawBtn'), redoBtn = $('redoBtn'),
+      stageMood = $('stageMood'), convertBtn = $('convertBtn'),
+      stageResult = $('stageResult'), convertingBox = $('convertingBox'),
+      resultBox = $('resultBox'), songAudio = $('songAudio'),
+      saveBtn = $('saveBtn'), againBtn = $('againBtn');
+
+/* =========================================================
+   RECORDING
+   ========================================================= */
+async function startRecording(){
+  try{
+    state.mediaStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false }
+    });
+  }catch(err){
+    toast('Mic permission denied or unavailable');
+    return;
+  }
+
+  state.audioCtx = state.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if(state.audioCtx.state === 'suspended') await state.audioCtx.resume();
+
+  const source = state.audioCtx.createMediaStreamSource(state.mediaStream);
+  state.analyser = state.audioCtx.createAnalyser();
+  state.analyser.fftSize = 512;
+  source.connect(state.analyser);
+
+  const data = new Uint8Array(state.analyser.frequencyBinCount);
+  const loop = () => {
+    state.analyser.getByteFrequencyData(data);
+    let sum = 0;
+    for(let i=0;i<data.length;i++) sum += data[i];
+    const avg = sum / data.length;
+    const pct = Math.min(100, (avg / 128) * 100);
+    levelFill.style.width = pct + '%';
+    state.levelRAF = requestAnimationFrame(loop);
+  };
+  loop();
+
+  state.chunks = [];
+  let mime = 'audio/webm';
+  if(!MediaRecorder.isTypeSupported(mime)){
+    if(MediaRecorder.isTypeSupported('audio/mp4')) mime = 'audio/mp4';
+    else if(MediaRecorder.isTypeSupported('audio/ogg')) mime = 'audio/ogg';
+  }
+  state.mediaRecorder = new MediaRecorder(state.mediaStream, { mimeType: mime });
+  state.mediaRecorder.ondataavailable = e => { if(e.data && e.data.size>0) state.chunks.push(e.data); };
+  state.mediaRecorder.onstop = onRecordingStop;
+  state.mediaRecorder.start();
+
+  state.recStart = performance.now();
+  recTime.textContent = '0.0s';
+  state.recTimer = setInterval(()=>{
+    recTime.textContent = fmtTime((performance.now()-state.recStart)/1000);
+  }, 100);
+
+  micBtn.classList.add('recording');
+  micBtn.textContent = '⏹️';
+  recStatusText.textContent = 'Recording… tap to stop';
+}
+
+function stopRecording(){
+  if(state.mediaRecorder && state.mediaRecorder.state !== 'inactive'){
+    state.mediaRecorder.stop();
+  }
+  if(state.recTimer){ clearInterval(state.recTimer); state.recTimer = null; }
+  if(state.levelRAF){ cancelAnimationFrame(state.levelRAF); state.levelRAF = null; }
+  levelFill.style.width = '0%';
+  if(state.mediaStream){
+    state.mediaStream.getTracks().forEach(t=>t.stop());
+    state.mediaStream = null;
+  }
+  micBtn.classList.remove('recording');
+  micBtn.textContent = '🎙️';
+}
+
+function onRecordingStop(){
+  if(state.chunks.length === 0){ toast('Nothing recorded'); return; }
+  state.rawBlob = new Blob(state.chunks, { type: state.chunks[0].type || 'audio/webm' });
+  recStatusText.textContent = 'Recorded! Listen or convert.';
+  recordPlaybackRow.style.display = 'flex';
+  stageMood.classList.remove('hidden');
+  stageResult.classList.add('hidden');
+  convertingBox.classList.add('hidden');
+  resultBox.classList.add('hidden');
+  recTime.textContent = fmtTime(0);
+}
+
+micBtn.addEventListener('click', ()=>{
+  if(state.mediaRecorder && state.mediaRecorder.state === 'recording') stopRecording();
+  else startRecording();
+});
+
+playRawBtn.addEventListener('click', ()=>{
+  if(!state.rawBlob) return;
+  const url = URL.createObjectURL(state.rawBlob);
+  const a = new Audio(url);
+  a.play();
+  a.onended = ()=>URL.revokeObjectURL(url);
+});
+
+redoBtn.addEventListener('click', ()=>{
+  state.rawBlob = null;
+  recordPlaybackRow.style.display = 'none';
+  stageMood.classList.add('hidden');
+  stageResult.classList.add('hidden');
+  recStatusText.textContent = 'Tap the mic and start speaking';
+  recTime.textContent = '0.0s';
+});
+
+/* =========================================================
+   MOOD SELECTION
+   ========================================================= */
+$('moodGrid').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.mood-btn');
+  if(!btn) return;
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.selectedMood = btn.dataset.mood;
+});
+
+/* =========================================================
+   MOOD PRESETS
+   scale = semitone offsets from root
+   ========================================================= */
+const MOODS = {
+  happy:     { name:'Happy',     scale:[0,2,4,5,7,9,11], tempo: 2.4, noteLen: 0.22, pitchShift: true  },
+  sad:       { name:'Sad',       scale:[0,2,3,5,7,8,10],  tempo: 1.6, noteLen: 0.38, pitchShift: true  },
+  rap:       { name:'Rap',       scale:[0],                tempo: 2.8, noteLen: 0.14, pitchShift: false },
+  devotional:{ name:'Devotional',scale:[0,2,4,7,9],        tempo: 1.3, noteLen: 0.45, pitchShift: true  },
+  auto:      { name:'Auto',      auto: true }
+};
+
+function pickMood(){
+  if(state.selectedMood !== 'auto') return MOODS[state.selectedMood];
+  const keys = ['happy','sad','rap','devotional'];
+  return MOODS[keys[Math.floor(Math.random()*keys.length)]];
+}
+
+/* =========================================================
+   AUDIO PROCESSING — the core of Singo
+   ========================================================= */
+const ROOT_FREQ = 220; // A3 — base note of the melody
+
+/* Pitch detection via autocorrelation (normalized) */
+function detectPitch(buf, sampleRate){
+  const SIZE = buf.length;
+  let rms = 0;
+  for(let i=0;i<SIZE;i++) rms += buf[i]*buf[i];
+  rms = Math.sqrt(rms/SIZE);
+  if(rms < 0.008) return -1; // silent / too quiet
+
+  // trim to a reasonable window
+  const minLag = Math.floor(sampleRate / 800);  // 800 Hz max
+  const maxLag = Math.floor(sampleRate / 70);   // 70 Hz min
+  let bestLag = -1, bestCorr = 0;
+
+  for(let lag=minLag; lag<=maxLag; lag++){
+    let corr = 0, energy = 0;
+    const limit = SIZE - lag;
+    for(let i=0;i<limit;i+=2){
+      corr += buf[i]*buf[i+lag];
+      energy += buf[i+lag]*buf[i+lag];
+    }
+    if(energy === 0) continue;
+    const norm = corr / Math.sqrt(energy + 1e-9);
+    if(norm > bestCorr){ bestCorr = norm; bestLag = lag; }
+  }
+  if(bestLag < 0 || bestCorr < 0.2) return -1;
+  return sampleRate / bestLag;
+}
+
+/* Snap a frequency to nearest note in scale (relative to root) */
+function snapToScale(freq, scale){
+  if(freq <= 0) return ROOT_FREQ;
+  // find semitone offset from root
+  const semis = 12 * Math.log2(freq / ROOT_FREQ);
+  const octave = Math.floor(semis / 12);
+  const inOct = semis - octave * 12;
+  let nearest = scale[0], bestDiff = Infinity;
+  for(const s of scale){
+    const d = Math.abs(s - inOct);
+    if(d < bestDiff){ bestDiff = d; nearest = s; }
+  }
+  // also consider the next octave's first note
+  const targetSemis = octave * 12 + nearest;
+  return ROOT_FREQ * Math.pow(2, targetSemis / 12);
+}
+
+/* Simple overlap-add pitch shifter (resample + crossfade).
+   Good enough for a "sung" effect; not studio-grade. */
+function pitchShiftChannel(input, sampleRate, targetFreqs, hopSize, grainSize){
+  const out = new Float32Array(input.length);
+  const win = new Float32Array(grainSize);
+  for(let i=0;i<grainSize;i++) win[i] = 0.5*(1-Math.cos(2*Math.PI*i/(grainSize-1))); // Hann
+
+  for(let start=0; start<input.length - grainSize; start+=hopSize){
+    const grain = input.subarray(start, start+grainSize);
+    // local pitch estimate for this grain
+    let freq = detectPitch(grain, sampleRate);
+    if(freq <= 0) freq = ROOT_FREQ;
+    const target = targetFreqs ? targetFreqs(start, freq) : freq;
+    const ratio = freq > 0 ? target / freq : 1;
+
+    // resample grain by ratio
+    const srcLen = Math.min(grainSize, Math.floor(grainSize / ratio));
+    for(let i=0;i<srcLen;i++){
+      const srcPos = i * ratio;
+      const i0 = Math.floor(srcPos);
+      const frac = srcPos - i0;
+      const s0 = grain[i0] || 0;
+      const s1 = grain[Math.min(i0+1, grain.length-1)] || 0;
+      const sample = s0 + (s1 - s0) * frac;
+      const outIdx = start + i;
+      if(outIdx < out.length){
+        out[outIdx] += sample * win[i];
+      }
+    }
+  }
+  return out;
+}
+
+/* Build target frequency function for a mood */
+function makeTargetFreqFn(mood){
+  if(!mood.pitchShift) return null; // rap → keep natural pitch
+  return (pos, currentFreq) => snapToScale(currentFreq, mood.scale);
+}
+
+/* Rhythmic gating — amplitude envelope that pulses with tempo,
+   making it feel like distinct sung notes. */
+function applyRhythm(input, sampleRate, tempo, noteLen){
+  const out = new Float32Array(input.length);
+  const noteSamples = Math.max(1, Math.floor(sampleRate * noteLen));
+  for(let i=0;i<input.length;i++){
+    const phase = (i % noteSamples) / noteSamples;
+    // attack-decay envelope per note
+    let env;
+    if(phase < 0.05) env = phase / 0.05;
+    else if(phase < 0.7) env = 1;
+    else env = Math.max(0, 1 - (phase - 0.7) / 0.3);
+    out[i] = input[i] * env;
+  }
+  return out;
+}
+
+/* Light reverb via feedback delay (adds musical space, no backing music) */
+function applyReverb(input, sampleRate, wet=0.18, delayMs=90, feedback=0.25){
+  const delay = Math.floor(sampleRate * delayMs / 1000);
+  const out = new Float32Array(input.length + delay * 3);
+  const buf = new Float32Array(delay);
+  for(let i=0;i<out.length;i++){
+    const dry = i < input.length ? input[i] : 0;
+    const idx = i % delay;
+    const delayed = buf[idx] || 0;
+    out[i] = dry + delayed * wet;
+    buf[idx] = dry + delayed * feedback;
+  }
+  return out;
+}
+
+/* Master gain normalization */
+function normalize(input, target=0.9){
+  let peak = 0;
+  for(let i=0;i<input.length;i++){ const a = Math.abs(input[i]); if(a>peak) peak=a; }
+  if(peak < 1e-6) return input;
+  const g = target / peak;
+  for(let i=0;i<input.length;i++) input[i] *= g;
+  return input;
+}
+
+/* Main conversion: rawBlob → WAV Blob */
+async function convertToSong(rawBlob, mood){
+  const arrayBuf = await rawBlob.arrayBuffer();
+  const ctx = state.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if(ctx.state === 'suspended') await ctx.resume();
+
+  const audioBuf = await ctx.decodeAudioData(arrayBuf.slice(0));
+  const sampleRate = audioBuf.sampleRate;
+  const numCh = Math.min(2, audioBuf.numberOfChannels);
+  const length = audioBuf.length;
+
+  // mix down to mono for pitch processing
+  const mono = new Float32Array(length);
+  for(let ch=0;ch<numCh;ch++){
+    const data = audioBuf.getChannelData(ch);
+    for(let i=0;i<length;i++) mono[i] += data[i] / numCh;
+  }
+
+  // 1) pitch-shift to scale
+  const grainSize = Math.max(512, Math.floor(sampleRate * 0.04)); // 40ms
+  const hopSize = Math.floor(grainSize / 4);
+  let processed = pitchShiftChannel(mono, sampleRate, makeTargetFreqFn(mood), hopSize, grainSize);
+
+  // 2) rhythm gating
+  processed = applyRhythm(processed, sampleRate, mood.tempo, mood.noteLen);
+
+  // 3) reverb
+  processed = applyReverb(processed, sampleRate, 0.18, 90, 0.25);
+
+  // 4) normalize
+  processed = normalize(processed, 0.9);
+
+  // 5) encode WAV (16-bit PCM mono)
+  const wavBuffer = encodeWAV(processed, sampleRate, 1);
+  return new Blob([wavBuffer], { type: 'audio/wav' });
+}
+
+/* =========================================================
+   WAV ENCODER (16-bit PCM)
+   ========================================================= */
+function encodeWAV(samples, sampleRate, numChannels){
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+
+  const writeStr = (off, str) => { for(let i=0;i<str.length;i++) view.setUint8(off+i, str.charCodeAt(i)); };
+
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + samples.length * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * numChannels * 2, true);
+  view.setUint16(32, numChannels * 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, samples.length * 2, true);
+
+  let offset = 44;
+  for(let i=0;i<samples.length;i++){
+    let s = Math.max(-1, Math.min(1, samples[i]));
+    s = s < 0 ? s * 0x8000 : s * 0x7FFF;
+    view.setInt16(offset, s, true);
+    offset += 2;
+  }
+  return buffer;
+}
+
+/* =========================================================
+   CONVERT FLOW
+   ========================================================= */
+convertBtn.addEventListener('click', async ()=>{
+  if(!state.rawBlob){ toast('Record something first'); return; }
+  const mood = pickMood();
+  toast(`Singing in ${mood.name} style…`);
+
+  stageResult.classList.remove('hidden');
+  convertingBox.classList.remove('hidden');
+  resultBox.classList.add('hidden');
+  stageResult.scrollIntoView({behavior:'smooth', block:'nearest'});
+
+  try{
+    const wavBlob = await convertToSong(state.rawBlob, mood);
+    if(state.songBlobUrl) URL.revokeObjectURL(state.songBlobUrl);
+    state.songBlobUrl = URL.createObjectURL(wavBlob);
+    state.songWavBlob = wavBlob;
+
+    songAudio.src = state.songBlobUrl;
+    convertingBox.classList.add('hidden');
+    resultBox.classList.remove('hidden');
+    songAudio.play().catch(()=>{});
+    toast('Your song is ready 🎶');
+  }catch(err){
+    console.error(err);
+    convertingBox.classList.add('hidden');
+    toast('Conversion failed: ' + (err.message || err));
+  }
+});
+
+/* =========================================================
+   SAVE WAV
+   ========================================================= */
+saveBtn.addEventListener('click', ()=>{
+  if(!state.songWavBlob){ toast('Nothing to save'); return; }
+  try{
+    const url = URL.createObjectURL(state.songWavBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Singo_' + state.selectedMood + '_' + Date.now() + '.wav';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    toast('Saved to Downloads');
+  }catch(err){
+    // fallback: data URL
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const a = document.createElement('a');
+      a.href = reader.result;
+      a.download = 'Singo_' + Date.now() + '.wav';
+      a.click();
+      toast('Saved (fallback)');
+    };
+    reader.readAsDataURL(state.songWavBlob);
+  }
+});
+
+/* =========================================================
+   RESET
+   ========================================================= */
+againBtn.addEventListener('click', ()=>{
+  state.rawBlob = null;
+  state.songWavBlob = null;
+  if(state.songBlobUrl){ URL.revokeObjectURL(state.songBlobUrl); state.songBlobUrl = null; }
+  recordPlaybackRow.style.display = 'none';
+  stageMood.classList.add('hidden');
+  stageResult.classList.add('hidden');
+  convertingBox.classList.add('hidden');
+  resultBox.classList.add('hidden');
+  recStatusText.textContent = 'Tap the mic and start speaking';
+  recTime.textContent = '0.0s';
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+// ensure AudioContext is created on first user gesture (mobile requirement)
+document.addEventListener('touchstart', ()=>{
+  if(!state.audioCtx){
+    state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+}, {once:true, passive:true});
+
+// fix duplicate "Happy" button in mood grid (keeps grid clean)
+(function dedupeMoodGrid(){
+  const grid = $('moodGrid');
+  const seen = new Set();
+  [...grid.children].forEach(btn=>{
+    const m = btn.dataset.mood;
+    if(seen.has(m)) btn.remove();
+    else seen.add(m);
+  });
+})();
+
+})();
+</script>
+</body>
+</html>
