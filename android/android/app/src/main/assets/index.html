@@ -7,9 +7,13 @@
 <title>WatchHub</title>
 <style>
   :root{
-    --bg:#0b0b12; --card:#16161f; --card2:#1e1e2a;
+    --bg:#0b0b12; --card:#16161f; --card2:#1e1e2a; --line:rgba(255,255,255,.07);
     --accent:#7c5cff; --accent2:#ff5c9d;
-    --text:#f2f2f7; --muted:#9a9aad;
+    --text:#f2f2f7; --muted:#9a9aad; --ok:#3ddc97; --warn:#ffb454;
+  }
+  body.light{
+    --bg:#f4f5fa; --card:#ffffff; --card2:#eef0f7; --line:rgba(0,0,0,.08);
+    --text:#15161c; --muted:#6b6f80;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; margin:0; padding:0;}
   html,body{height:100%;}
@@ -20,75 +24,109 @@
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     user-select:none; overflow:hidden;
   }
+  /* ---------- Header ---------- */
   header{
-    padding:18px 18px 10px; text-align:center;
-    background:linear-gradient(180deg,#141420,transparent);
+    padding:16px 18px 8px; display:flex; align-items:center; justify-content:space-between;
+    background:linear-gradient(180deg,rgba(124,92,255,.12),transparent);
   }
+  .brand{display:flex; flex-direction:column;}
   .logo{
-    font-size:26px; font-weight:800; letter-spacing:.5px;
+    font-size:24px; font-weight:800; letter-spacing:.4px;
     background:linear-gradient(90deg,var(--accent),var(--accent2));
     -webkit-background-clip:text; background-clip:text; color:transparent;
   }
-  .subtitle{color:var(--muted); font-size:12px; margin-top:4px;}
-  .search-wrap{padding:10px 16px 6px;}
-  .search{
-    width:100%; padding:12px 16px; border-radius:14px;
-    border:1px solid rgba(255,255,255,.08); background:var(--card);
-    color:var(--text); font-size:15px; outline:none;
+  .subtitle{color:var(--muted); font-size:11px; margin-top:2px;}
+  .icon-btn{
+    width:42px; height:42px; border-radius:12px; border:1px solid var(--line);
+    background:var(--card); color:var(--text); font-size:18px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
   }
-  .search:focus{border-color:var(--accent);}
-  .search::placeholder{color:var(--muted);}
-  main{
-    flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
-    padding:8px 16px 30px;
+  .icon-btn:active{transform:scale(.94);}
+  /* ---------- Filters ---------- */
+  .filters{padding:6px 0 4px;}
+  .chip-row{
+    display:flex; gap:8px; overflow-x:auto; padding:6px 16px 8px;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch;
   }
+  .chip-row::-webkit-scrollbar{display:none;}
+  .chip{
+    flex-shrink:0; background:var(--card); border:1px solid var(--line);
+    color:var(--text); border-radius:999px; padding:8px 14px; font-size:13px;
+    font-weight:600; cursor:pointer; white-space:nowrap; transition:all .15s;
+    display:flex; align-items:center; gap:6px;
+  }
+  .chip:active{transform:scale(.96);}
+  .chip.active{
+    background:linear-gradient(135deg,rgba(124,92,255,.3),rgba(255,92,157,.22));
+    border-color:var(--accent);
+  }
+  .chip .flag{font-size:15px;}
+  .subfilters{
+    display:flex; gap:8px; padding:0 16px 8px; align-items:center;
+  }
+  .select{
+    flex:1; background:var(--card); border:1px solid var(--line); color:var(--text);
+    border-radius:12px; padding:9px 12px; font-size:13px; font-weight:600; outline:none;
+  }
+  .toggle{
+    background:var(--card); border:1px solid var(--line); color:var(--text);
+    border-radius:12px; padding:9px 12px; font-size:13px; font-weight:600; cursor:pointer;
+    white-space:nowrap;
+  }
+  .toggle.active{background:linear-gradient(135deg,rgba(61,220,151,.25),rgba(61,220,151,.1)); border-color:var(--ok);}
+  /* ---------- List ---------- */
+  main{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:4px 16px 26px;}
   .count{font-size:11px; color:var(--muted); text-transform:uppercase;
     letter-spacing:1.5px; font-weight:700; padding:10px 4px 8px;}
   .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px;}
   @media(min-width:520px){ .grid{grid-template-columns:repeat(3,1fr);} }
   .plat{
-    background:var(--card); border:1px solid rgba(255,255,255,.05);
-    border-radius:16px; padding:14px; cursor:pointer;
-    display:flex; align-items:center; gap:12px;
-    transition:transform .12s ease, background .2s, border-color .2s;
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:12px; cursor:pointer; display:flex; align-items:center; gap:11px;
+    transition:transform .12s ease, background .2s, border-color .2s; position:relative;
   }
   .plat:active{transform:scale(.96); background:var(--card2);}
   .ico{
-    width:42px; height:42px; border-radius:12px; flex-shrink:0;
+    width:44px; height:44px; border-radius:12px; flex-shrink:0;
     display:flex; align-items:center; justify-content:center;
-    font-size:20px; font-weight:800; color:#fff;
-    box-shadow:0 4px 14px rgba(0,0,0,.35);
+    overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,.28);
   }
+  .ico svg{width:100%; height:100%; display:block;}
+  .mono{font-size:20px; font-weight:800; color:#fff; letter-spacing:-.5px;}
   .meta{min-width:0; flex:1;}
-  .name{font-size:14px; font-weight:700; white-space:nowrap;
-    overflow:hidden; text-overflow:ellipsis;}
-  .tag{font-size:11px; color:var(--muted); margin-top:2px;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .empty{padding:40px 20px; text-align:center; color:var(--muted); font-size:14px;}
-  /* ---- WebView overlay ---- */
+  .name{font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .sub{display:flex; align-items:center; gap:6px; margin-top:3px; font-size:11px; color:var(--muted);
+    white-space:nowrap; overflow:hidden;}
+  .badge{
+    font-size:9px; font-weight:800; letter-spacing:.4px; padding:2px 6px; border-radius:6px;
+    text-transform:uppercase; flex-shrink:0;
+  }
+  .badge.free{background:rgba(61,220,151,.18); color:var(--ok);}
+  .badge.paid{background:rgba(255,180,84,.18); color:var(--warn);}
+  .fav-btn{
+    position:absolute; top:8px; right:8px; width:26px; height:26px; border-radius:8px;
+    border:none; background:transparent; color:var(--muted); font-size:15px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .fav-btn.on{color:#ffd23f;}
+  .empty{padding:44px 20px; text-align:center; color:var(--muted); font-size:14px; line-height:1.6;}
+  /* ---------- Viewer ---------- */
   #viewer{
-    position:fixed; inset:0; background:#000; z-index:50;
-    display:none; flex-direction:column;
+    position:fixed; inset:0; background:#000; z-index:50; display:none; flex-direction:column;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   #viewer.show{display:flex;}
-  .vbar{
-    display:flex; align-items:center; gap:10px;
-    padding:12px 14px; background:#16161f;
-    border-bottom:1px solid rgba(255,255,255,.06); flex-shrink:0;
-  }
+  .vbar{display:flex; align-items:center; gap:10px; padding:12px 14px; background:var(--card);
+    border-bottom:1px solid var(--line); flex-shrink:0;}
   .vback{
-    background:var(--card2); border:none; color:var(--text);
-    border-radius:10px; padding:9px 14px; font-size:14px; font-weight:700;
-    cursor:pointer; display:flex; align-items:center; gap:6px;
+    background:var(--card2); border:none; color:var(--text); border-radius:10px;
+    padding:9px 14px; font-size:14px; font-weight:700; cursor:pointer;
   }
   .vback:active{transform:scale(.95);}
-  .vtitle{font-size:14px; font-weight:700; flex:1;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .vtitle{font-size:14px; font-weight:700; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text);}
   .vopen{
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    border:none; color:#fff; border-radius:10px; padding:9px 14px;
-    font-size:13px; font-weight:700; cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); border:none; color:#fff;
+    border-radius:10px; padding:9px 14px; font-size:13px; font-weight:700; cursor:pointer;
   }
   .vopen:active{transform:scale(.95);}
   #frame{flex:1; border:none; width:100%; background:#000;}
@@ -97,21 +135,36 @@
 <body>
 
 <header>
-  <div class="logo">🎬 WatchHub</div>
-  <div class="subtitle">World video platforms — one tap away</div>
+  <div class="brand">
+    <div class="logo">🎬 WatchHub</div>
+    <div class="subtitle">World video platforms — one tap away</div>
+  </div>
+  <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
 </header>
 
-<div class="search-wrap">
-  <input class="search" id="search" placeholder="Search platforms…" autocomplete="off">
+<div class="filters">
+  <div class="chip-row" id="countryRow"></div>
+  <div class="subfilters">
+    <select class="select" id="catSelect">
+      <option value="all">All categories</option>
+      <option value="Streaming">Streaming</option>
+      <option value="Live TV">Live TV</option>
+      <option value="Sports">Sports</option>
+      <option value="Anime">Anime</option>
+      <option value="Music">Music</option>
+      <option value="Short video">Short video</option>
+      <option value="Free FAST">Free FAST</option>
+    </select>
+    <button class="toggle" id="freeToggle">Free only</button>
+  </div>
 </div>
 
 <main id="listWrap">
   <div class="count" id="count">Loading…</div>
   <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" style="display:none;">No platform matches your search.</div>
+  <div class="empty" id="empty" style="display:none;"></div>
 </main>
 
-<!-- In-app viewer -->
 <div id="viewer">
   <div class="vbar">
     <button class="vback" id="vback">‹ Back</button>
@@ -126,145 +179,334 @@
 'use strict';
 
 /* =========================================================
-   50+ worldwide video platforms
+   COUNTRIES
    ========================================================= */
-const PLATFORMS = [
-  {name:"YouTube",       url:"https://www.youtube.com",           tag:"Global",        ico:"▶",  c:"#ff0000"},
-  {name:"Netflix",       url:"https://www.netflix.com",           tag:"Movies & TV",   ico:"N",  c:"#e50914"},
-  {name:"Prime Video",   url:"https://www.primevideo.com",        tag:"Movies & TV",   ico:"▷",  c:"#00a8e1"},
-  {name:"Disney+",       url:"https://www.disneyplus.com",        tag:"Movies & TV",   ico:"D",  c:"#113ccf"},
-  {name:"Hulu",          url:"https://www.hulu.com",              tag:"US",            ico:"H",  c:"#1ce783"},
-  {name:"Max",           url:"https://www.max.com",               tag:"Movies & TV",   ico:"M",  c:"#0046ff"},
-  {name:"Apple TV+",     url:"https://tv.apple.com",              tag:"Movies & TV",   ico:"",  c:"#1d1d1f"},
-  {name:"Hotstar",       url:"https://www.hotstar.com",           tag:"India",         ico:"H",  c:"#0f1014"},
-  {name:"JioCinema",     url:"https://www.jiocinema.com",         tag:"India",         ico:"J",  c:"#e5097f"},
-  {name:"SonyLIV",       url:"https://www.sonyliv.com",           tag:"India",         ico:"S",  c:"#f5a623"},
-  {name:"ZEE5",          url:"https://www.zee5.com",              tag:"India",         ico:"Z",  c:"#8230c6"},
-  {name:"Voot",          url:"https://www.voot.com",              tag:"India",         ico:"V",  c:"#ff6f00"},
-  {name:"MX Player",     url:"https://www.mxplayer.in",           tag:"India",         ico:"M",  c:"#1a73e8"},
-  {name:"Aha",           url:"https://www.aha.video",             tag:"India",         ico:"A",  c:"#ff3d5a"},
-  {name:"JioTV",         url:"https://www.jiotv.com",             tag:"India",         ico:"J",  c:"#0f7bff"},
-  {name:"ALTBalaji",     url:"https://www.altbalaji.com",         tag:"India",         ico:"A",  c:"#e91e63"},
-  {name:"Sun NXT",       url:"https://www.sunnxt.com",            tag:"India",         ico:"S",  c:"#ff9800"},
-  {name:"Hoichoi",       url:"https://www.hoichoi.tv",            tag:"India",         ico:"H",  c:"#d32f2f"},
-  {name:"Twitch",        url:"https://www.twitch.tv",             tag:"Live",          ico:"T",  c:"#9146ff"},
-  {name:"Vimeo",         url:"https://vimeo.com",                 tag:"Global",        ico:"V",  c:"#1ab7ea"},
-  {name:"Dailymotion",   url:"https://www.dailymotion.com",       tag:"Global",        ico:"D",  c:"#0066dc"},
-  {name:"TikTok",        url:"https://www.tiktok.com",            tag:"Short video",   ico:"T",  c:"#010101"},
-  {name:"Instagram",     url:"https://www.instagram.com",         tag:"Social video",  ico:"I",  c:"#e1306c"},
-  {name:"Facebook Watch",url:"https://www.facebook.com/watch",    tag:"Social video",  ico:"F",  c:"#1877f2"},
-  {name:"Snapchat",      url:"https://www.snapchat.com",          tag:"Social video",  ico:"S",  c:"#fffc00"},
-  {name:"Rumble",        url:"https://rumble.com",                tag:"Global",        ico:"R",  c:"#85c742"},
-  {name:"Bilibili",      url:"https://www.bilibili.com",          tag:"China",         ico:"B",  c:"#00a1d6"},
-  {name:"Youku",         url:"https://www.youku.com",             tag:"China",         ico:"Y",  c:"#1f7bff"},
-  {name:"iQIYI",         url:"https://www.iqiyi.com",             tag:"China",         ico:"i",  c:"#00be06"},
-  {name:"Tencent Video", url:"https://v.qq.com",                  tag:"China",         ico:"T",  c:"#ff6d00"},
-  {name:"Weibo Video",   url:"https://weibo.com",                 tag:"China",         ico:"W",  c:"#e6162d"},
-  {name:"Dailymotion",   url:"https://www.dailymotion.com",       tag:"Global",        ico:"D",  c:"#0066dc"},
-  {name:"Niconico",      url:"https://www.nicovideo.jp",          tag:"Japan",         ico:"N",  c:"#f9a825"},
-  {name:"AbemaTV",       url:"https://abema.tv",                  tag:"Japan",         ico:"A",  c:"#00b8d4"},
-  {name:"Wavve",         url:"https://www.wavve.com",             tag:"Korea",         ico:"W",  c:"#2f5cff"},
-  {name:"Viki",          url:"https://www.viki.com",              tag:"Korea/Asia",    ico:"V",  c:"#e91e63"},
-  {name:"Crunchyroll",   url:"https://www.crunchyroll.com",       tag:"Anime",         ico:"C",  c:"#f47521"},
-  {name:"Funimation",    url:"https://www.funimation.com",        tag:"Anime",         ico:"F",  c:"#5a2d82"},
-  {name:"Kick",          url:"https://kick.com",                  tag:"Live",          ico:"K",  c:"#53fc18"},
-  {name:"Trovo",         url:"https://trovo.live",                tag:"Live",          ico:"T",  c:"#00b86b"},
-  {name:"PeerTube",      url:"https://joinpeertube.org",          tag:"Open",          ico:"P",  c:"#f1682c"},
-  {name:"Odysee",        url:"https://odysee.com",                tag:"Open",          ico:"O",  c:"#ef1970"},
-  {name:"Pluto TV",      url:"https://pluto.tv",                  tag:"FAST",          ico:"P",  c:"#0f1b3d"},
-  {name:"Tubi",          url:"https://tubitv.com",                tag:"FAST",          ico:"T",  c:"#fa382f"},
-  {name:"Plex",          url:"https://watch.plex.tv",             tag:"FAST",          ico:"P",  c:"#e5a00d"},
-  {name:"Rakuten Viki",  url:"https://www.viki.com",              tag:"Asia",          ico:"R",  c:"#e91e63"},
-  {name:"Shahid",        url:"https://shahid.mbc.net",            tag:"Middle East",   ico:"S",  c:"#5c2d91"},
-  {name:"STARZ",         url:"https://www.starz.com",             tag:"US",            ico:"S",  c:"#000000"},
-  {name:"Paramount+",    url:"https://www.paramountplus.com",     tag:"US",            ico:"P",  c:"#0064ff"},
-  {name:"Peacock",       url:"https://www.peacocktv.com",         tag:"US",            ico:"P",  c:"#f9a825"},
-  {name:"BBC iPlayer",   url:"https://www.bbc.co.uk/iplayer",     tag:"UK",            ico:"B",  c:"#ff4c4c"},
-  {name:"ITVX",          url:"https://www.itv.com",               tag:"UK",            ico:"I",  c:"#00a0e3"},
-  {name:"Channel 4",     url:"https://www.channel4.com",          tag:"UK",            ico:"4",  c:"#00b894"},
-  {name:"Stan",          url:"https://www.stan.com.au",           tag:"Australia",     ico:"S",  c:"#00b8ff"},
-  {name:"Kayo Sports",   url:"https://kayosports.com.au",         tag:"Sports",        ico:"K",  c:"#00d26a"},
-  {name:"DAZN",          url:"https://www.dazn.com",              tag:"Sports",        ico:"D",  c:"#fcff00"},
-  {name:"ESPN",          url:"https://www.espn.com",              tag:"Sports",        ico:"E",  c:"#d71920"},
-  {name:"Vevo",          url:"https://www.vevo.com",              tag:"Music",         ico:"V",  c:"#ff004c"},
-  {name:"SoundCloud",    url:"https://soundcloud.com",            tag:"Music",         ico:"S",  c:"#ff5500"},
-  {name:"Tidal",         url:"https://tidal.com",                 tag:"Music",         ico:"T",  c:"#000000"},
-  {name:"Spotify Video", url:"https://open.spotify.com",          tag:"Music",         ico:"S",  c:"#1db954"}
+const COUNTRIES = [
+  {code:'ALL', name:'All',          flag:'🌍'},
+  {code:'GLOBAL', name:'Global',    flag:'🌐'},
+  {code:'US', name:'United States', flag:'🇺🇸'},
+  {code:'GB', name:'United Kingdom',flag:'🇬🇧'},
+  {code:'IN', name:'India',         flag:'🇮🇳'},
+  {code:'JP', name:'Japan',         flag:'🇯🇵'},
+  {code:'KR', name:'South Korea',   flag:'🇰🇷'},
+  {code:'CN', name:'China',         flag:'🇨🇳'},
+  {code:'CA', name:'Canada',        flag:'🇨🇦'},
+  {code:'AU', name:'Australia',     flag:'🇦🇺'},
+  {code:'DE', name:'Germany',       flag:'🇩🇪'},
+  {code:'FR', name:'France',        flag:'🇫🇷'},
+  {code:'BR', name:'Brazil',        flag:'🇧🇷'},
+  {code:'ES', name:'Spain',         flag:'🇪🇸'}
 ];
 
-/* Deduplicate by name (safety) */
-const seen = new Set();
-const LIST = PLATFORMS.filter(p => {
-  const k = p.name.toLowerCase();
-  if(seen.has(k)) return false;
-  seen.add(k); return true;
+/* =========================================================
+   PLATFORMS
+   fields: name, url, country[], cat, free(bool), color, mark
+   mark: 'svg' id (hybrid icons for majors) or 'mono' letter
+   ========================================================= */
+const P = [
+  /* ---------- GLOBAL ---------- */
+  {name:"YouTube", url:"https://www.youtube.com", country:["GLOBAL"], cat:"Streaming", free:true, color:"#ff0000", mark:"svg:youtube"},
+  {name:"Netflix", url:"https://www.netflix.com", country:["GLOBAL","US","GB","IN","JP","KR","CA","AU","DE","FR","BR","ES"], cat:"Streaming", free:false, color:"#e50914", mark:"svg:netflix"},
+  {name:"Prime Video", url:"https://www.primevideo.com", country:["GLOBAL","US","GB","IN","JP","DE","FR","ES"], cat:"Streaming", free:false, color:"#00a8e1", mark:"svg:prime"},
+  {name:"Disney+", url:"https://www.disneyplus.com", country:["GLOBAL","US","GB","IN","JP","KR","CA","AU","DE","FR","ES"], cat:"Streaming", free:false, color:"#113ccf", mark:"svg:disney"},
+  {name:"Twitch", url:"https://www.twitch.tv", country:["GLOBAL","US","GB","JP","KR","CA","AU","DE","FR","BR","ES"], cat:"Live TV", free:true, color:"#9146ff", mark:"svg:twitch"},
+  {name:"Vimeo", url:"https://vimeo.com", country:["GLOBAL"], cat:"Streaming", free:true, color:"#1ab7ea", mark:"svg:vimeo"},
+  {name:"Dailymotion", url:"https://www.dailymotion.com", country:["GLOBAL","FR"], cat:"Streaming", free:true, color:"#0066dc", mark:"mono:D"},
+  {name:"TikTok", url:"https://www.tiktok.com", country:["GLOBAL","US","GB","IN","JP","KR","CA","AU","DE","FR","BR","ES"], cat:"Short video", free:true, color:"#010101", mark:"mono:T"},
+  {name:"Instagram", url:"https://www.instagram.com", country:["GLOBAL"], cat:"Short video", free:true, color:"#e1306c", mark:"mono:I"},
+  {name:"Facebook Watch", url:"https://www.facebook.com/watch", country:["GLOBAL"], cat:"Short video", free:true, color:"#1877f2", mark:"mono:F"},
+  {name:"Snapchat", url:"https://www.snapchat.com", country:["GLOBAL"], cat:"Short video", free:true, color:"#fffc00", mark:"mono:S"},
+  {name:"Rumble", url:"https://rumble.com", country:["GLOBAL","US"], cat:"Streaming", free:true, color:"#85c742", mark:"mono:R"},
+  {name:"Odysee", url:"https://odysee.com", country:["GLOBAL"], cat:"Streaming", free:true, color:"#ef1970", mark:"mono:O"},
+  {name:"PeerTube", url:"https://joinpeertube.org", country:["GLOBAL"], cat:"Streaming", free:true, color:"#f1682c", mark:"mono:P"},
+  {name:"Kick", url:"https://kick.com", country:["GLOBAL","US","GB"], cat:"Live TV", free:true, color:"#53fc18", mark:"mono:K"},
+  {name:"Pluto TV", url:"https://pluto.tv", country:["GLOBAL","US","GB","DE","FR","ES","BR"], cat:"Free FAST", free:true, color:"#0f1b3d", mark:"mono:P"},
+  {name:"Tubi", url:"https://tubitv.com", country:["US","CA","AU","GB"], cat:"Free FAST", free:true, color:"#fa382f", mark:"mono:T"},
+  {name:"Plex", url:"https://watch.plex.tv", country:["GLOBAL","US","GB","CA","AU","DE","FR","BR","ES"], cat:"Free FAST", free:true, color:"#e5a00d", mark:"mono:P"},
+  {name:"Crunchyroll", url:"https://www.crunchyroll.com", country:["GLOBAL","US","JP","CA","AU","GB","DE","FR","BR","ES"], cat:"Anime", free:false, color:"#f47521", mark:"svg:crunchy"},
+  {name:"Vevo", url:"https://www.vevo.com", country:["GLOBAL"], cat:"Music", free:true, color:"#ff004c", mark:"mono:V"},
+  {name:"SoundCloud", url:"https://soundcloud.com", country:["GLOBAL"], cat:"Music", free:true, color:"#ff5500", mark:"mono:S"},
+  {name:"Tidal", url:"https://tidal.com", country:["GLOBAL"], cat:"Music", free:false, color:"#000000", mark:"mono:T"},
+  {name:"DAZN", url:"https://www.dazn.com", country:["GLOBAL","US","GB","DE","FR","ES","CA","AU","JP","BR"], cat:"Sports", free:false, color:"#fcff00", mark:"mono:D"},
+  {name:"ESPN", url:"https://www.espn.com", country:["US","BR","ES"], cat:"Sports", free:false, color:"#d71920", mark:"mono:E"},
+
+  /* ---------- INDIA ---------- */
+  {name:"Hotstar", url:"https://www.hotstar.com", country:["IN"], cat:"Streaming", free:false, color:"#0f1014", mark:"svg:hotstar"},
+  {name:"JioCinema", url:"https://www.jiocinema.com", country:["IN"], cat:"Streaming", free:true, color:"#e5097f", mark:"svg:jiocinema"},
+  {name:"SonyLIV", url:"https://www.sonyliv.com", country:["IN"], cat:"Streaming", free:false, color:"#f5a623", mark:"mono:S"},
+  {name:"ZEE5", url:"https://www.zee5.com", country:["IN"], cat:"Streaming", free:false, color:"#8230c6", mark:"mono:Z"},
+  {name:"Voot", url:"https://www.voot.com", country:["IN"], cat:"Streaming", free:false, color:"#ff6f00", mark:"mono:V"},
+  {name:"MX Player", url:"https://www.mxplayer.in", country:["IN"], cat:"Streaming", free:true, color:"#1a73e8", mark:"mono:M"},
+  {name:"Aha", url:"https://www.aha.video", country:["IN"], cat:"Streaming", free:false, color:"#ff3d5a", mark:"mono:A"},
+  {name:"JioTV", url:"https://www.jiotv.com", country:["IN"], cat:"Live TV", free:true, color:"#0f7bff", mark:"mono:J"},
+  {name:"ALTBalaji", url:"https://www.altbalaji.com", country:["IN"], cat:"Streaming", free:false, color:"#e91e63", mark:"mono:A"},
+  {name:"Sun NXT", url:"https://www.sunnxt.com", country:["IN"], cat:"Streaming", free:false, color:"#ff9800", mark:"mono:S"},
+  {name:"Hoichoi", url:"https://www.hoichoi.tv", country:["IN"], cat:"Streaming", free:false, color:"#d32f2f", mark:"mono:H"},
+  {name:"Eros Now", url:"https://erosnow.com", country:["IN"], cat:"Streaming", free:false, color:"#e91e63", mark:"mono:E"},
+
+  /* ---------- US ---------- */
+  {name:"Hulu", url:"https://www.hulu.com", country:["US"], cat:"Streaming", free:false, color:"#1ce783", mark:"svg:hulu"},
+  {name:"Max", url:"https://www.max.com", country:["US"], cat:"Streaming", free:false, color:"#0046ff", mark:"svg:max"},
+  {name:"Apple TV+", url:"https://tv.apple.com", country:["US","CA","GB","AU","DE","FR","BR","ES","JP","KR","IN"], cat:"Streaming", free:false, color:"#1d1d1f", mark:"svg:appletv"},
+  {name:"Peacock", url:"https://www.peacocktv.com", country:["US","GB"], cat:"Streaming", free:false, color:"#f9a825", mark:"mono:P"},
+  {name:"Paramount+", url:"https://www.paramountplus.com", country:["US","CA","GB","AU","BR"], cat:"Streaming", free:false, color:"#0064ff", mark:"mono:P"},
+  {name:"STARZ", url:"https://www.starz.com", country:["US","CA"], cat:"Streaming", free:false, color:"#000000", mark:"mono:S"},
+  {name:"Funimation", url:"https://www.funimation.com", country:["US","CA","GB","AU"], cat:"Anime", free:false, color:"#5a2d82", mark:"mono:F"},
+  {name:"Viki", url:"https://www.viki.com", country:["US","CA","GB","AU","KR","JP","BR","ES"], cat:"Anime", free:false, color:"#e91e63", mark:"mono:V"},
+
+  /* ---------- UK ---------- */
+  {name:"BBC iPlayer", url:"https://www.bbc.co.uk/iplayer", country:["GB"], cat:"Streaming", free:true, color:"#ff4c4c", mark:"svg:bbciplayer"},
+  {name:"ITVX", url:"https://www.itv.com", country:["GB"], cat:"Streaming", free:true, color:"#00a0e3", mark:"mono:I"},
+  {name:"Channel 4", url:"https://www.channel4.com", country:["GB"], cat:"Streaming", free:true, color:"#00b894", mark:"mono:4"},
+  {name:"My5", url:"https://www.channel5.com", country:["GB"], cat:"Streaming", free:true, color:"#e6007e", mark:"mono:5"},
+  {name:"BritBox", url:"https://www.britbox.com", country:["GB","US","CA","AU"], cat:"Streaming", free:false, color:"#0d2240", mark:"mono:B"},
+
+  /* ---------- JAPAN ---------- */
+  {name:"Niconico", url:"https://www.nicovideo.jp", country:["JP"], cat:"Streaming", free:true, color:"#f9a825", mark:"mono:N"},
+  {name:"AbemaTV", url:"https://abema.tv", country:["JP"], cat:"Live TV", free:true, color:"#00b8d4", mark:"mono:A"},
+  {name:"Hulu Japan", url:"https://www.hulu.jp", country:["JP"], cat:"Streaming", free:false, color:"#1ce783", mark:"mono:H"},
+  {name:"U-NEXT", url:"https://video.unext.jp", country:["JP"], cat:"Streaming", free:false, color:"#111111", mark:"mono:U"},
+  {name:"DMM TV", url:"https://tv.dmm.com", country:["JP"], cat:"Streaming", free:false, color:"#ff6f00", mark:"mono:D"},
+
+  /* ---------- KOREA ---------- */
+  {name:"Wavve", url:"https://www.wavve.com", country:["KR"], cat:"Streaming", free:false, color:"#2f5cff", mark:"mono:W"},
+  {name:"TVING", url:"https://www.tving.com", country:["KR"], cat:"Streaming", free:false, color:"#ff153c", mark:"mono:T"},
+  {name:"Coupang Play", url:"https://www.coupangplay.com", country:["KR"], cat:"Streaming", free:false, color:"#e4002b", mark:"mono:C"},
+  {name:"Watcha", url:"https://watcha.com", country:["KR"], cat:"Streaming", free:false, color:"#ff0558", mark:"mono:W"},
+  {name:"Kocowa", url:"https://www.kocowa.com", country:["KR","US","BR"], cat:"Streaming", free:false, color:"#ff5c00", mark:"mono:K"},
+
+  /* ---------- CHINA ---------- */
+  {name:"Bilibili", url:"https://www.bilibili.com", country:["CN"], cat:"Streaming", free:true, color:"#00a1d6", mark:"mono:B"},
+  {name:"Youku", url:"https://www.youku.com", country:["CN"], cat:"Streaming", free:false, color:"#1f7bff", mark:"mono:Y"},
+  {name:"iQIYI", url:"https://www.iqiyi.com", country:["CN"], cat:"Streaming", free:false, color:"#00be06", mark:"mono:i"},
+  {name:"Tencent Video", url:"https://v.qq.com", country:["CN"], cat:"Streaming", free:false, color:"#ff6d00", mark:"mono:T"},
+  {name:"Weibo Video", url:"https://weibo.com", country:["CN"], cat:"Short video", free:true, color:"#e6162d", mark:"mono:W"},
+  {name:"Mango TV", url:"https://www.mgtv.com", country:["CN"], cat:"Streaming", free:false, color:"#ff6600", mark:"mono:M"},
+
+  /* ---------- CANADA ---------- */
+  {name:"Crave", url:"https://www.crave.ca", country:["CA"], cat:"Streaming", free:false, color:"#00a3e0", mark:"mono:C"},
+  {name:"CBC Gem", url:"https://gem.cbc.ca", country:["CA"], cat:"Streaming", free:true, color:"#e31837", mark:"mono:C"},
+
+  /* ---------- AUSTRALIA ---------- */
+  {name:"Stan", url:"https://www.stan.com.au", country:["AU"], cat:"Streaming", free:false, color:"#00b8ff", mark:"mono:S"},
+  {name:"Kayo Sports", url:"https://kayosports.com.au", country:["AU"], cat:"Sports", free:false, color:"#00d26a", mark:"mono:K"},
+  {name:"Binge", url:"https://binge.com.au", country:["AU"], cat:"Streaming", free:false, color:"#00d26a", mark:"mono:B"},
+  {name:"ABC iview", url:"https://iview.abc.net.au", country:["AU"], cat:"Streaming", free:true, color:"#00a3e0", mark:"mono:A"},
+
+  /* ---------- GERMANY ---------- */
+  {name:"RTL+", url:"https://www.rtlplus.com", country:["DE"], cat:"Streaming", free:false, color:"#ff6a00", mark:"mono:R"},
+  {name:"Joyn", url:"https://www.joyn.de", country:["DE"], cat:"Streaming", free:true, color:"#7c5cff", mark:"mono:J"},
+  {name:"ARD Mediathek", url:"https://www.ardmediathek.de", country:["DE"], cat:"Streaming", free:true, color:"#0055a4", mark:"mono:A"},
+  {name:"ZDF Mediathek", url:"https://www.zdf.de", country:["DE"], cat:"Streaming", free:true, color:"#ff6600", mark:"mono:Z"},
+
+  /* ---------- FRANCE ---------- */
+  {name:"France.tv", url:"https://www.france.tv", country:["FR"], cat:"Streaming", free:true, color:"#1a3a8f", mark:"mono:F"},
+  {name:"TF1+", url:"https://www.tf1.fr", country:["FR"], cat:"Streaming", free:true, color:"#ff1f3d", mark:"mono:T"},
+  {name:"M6+", url:"https://www.m6.fr", country:["FR"], cat:"Streaming", free:true, color:"#00a3e0", mark:"mono:M"},
+  {name:"Canal+", url:"https://www.canalplus.com", country:["FR"], cat:"Streaming", free:false, color:"#000000", mark:"mono:C"},
+
+  /* ---------- BRAZIL ---------- */
+  {name:"Globoplay", url:"https://globoplay.globo.com", country:["BR"], cat:"Streaming", free:false, color:"#ff3d00", mark:"mono:G"},
+  {name:"Record TV", url:"https://recordtv.r7.com", country:["BR"], cat:"Live TV", free:true, color:"#00a3e0", mark:"mono:R"},
+  {name:"Band", url:"https://www.band.uol.com.br", country:["BR"], cat:"Live TV", free:true, color:"#e4002b", mark:"mono:B"},
+
+  /* ---------- SPAIN ---------- */
+  {name:"RTVE Play", url:"https://www.rtve.es/play", country:["ES"], cat:"Streaming", free:true, color:"#e4002b", mark:"mono:R"},
+  {name:"Atresplayer", url:"https://www.atresplayer.com", country:["ES"], cat:"Streaming", free:false, color:"#ff6a00", mark:"mono:A"},
+  {name:"Movistar+", url:"https://www.movistarplus.es", country:["ES"], cat:"Streaming", free:false, color:"#00a9e0", mark:"mono:M"},
+  {name:"Mediaset Infinity", url:"https://www.mediasetinfinity.es", country:["ES"], cat:"Streaming", free:true, color:"#00a3e0", mark:"mono:M"}
+];
+
+/* =========================================================
+   HYBRID ICON SVGs (stylized, simplified marks for majors)
+   ========================================================= */
+const SVG = {
+youtube:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#ff0000"/><path d="M19 15.5v17l14-8.5z" fill="#fff"/></svg>`,
+netflix:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#e50914"/><path d="M16 12h6l10 24h-6z" fill="#fff"/><path d="M26 12h6v24h-6z" fill="#b00710"/></svg>`,
+prime:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#00a8e1"/><path d="M14 30c6 3 14 3 20-1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M18 18l4 8 4-8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+disney:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#113ccf"/><text x="24" y="32" font-size="22" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial">D+</text></svg>`,
+twitch:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#9146ff"/><path d="M15 14h18v14l-5 5h-5l-4 4v-4h-4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 19v6M28 19v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+vimeo:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#1ab7ea"/><path d="M15 20c2-3 5-3 7 0s3 8 6 8 4-3 5-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+crunchy:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#f47521"/><path d="M18 16c6 4 10 8 12 16" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="16" cy="16" r="2.4" fill="#fff"/></svg>`,
+hotstar:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#0f1014"/><path d="M24 12l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffc107"/></svg>`,
+jiocinema:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#e5097f"/><text x="24" y="32" font-size="22" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial">J</text></svg>`,
+hulu:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#1ce783"/><text x="24" y="32" font-size="22" font-weight="800" fill="#0b0b12" text-anchor="middle" font-family="Arial">hulu</text></svg>`,
+max:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#0046ff"/><text x="24" y="32" font-size="21" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial">max</text></svg>`,
+appletv:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#1d1d1f"/><text x="24" y="30" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" font-family="Arial">tv+</text></svg>`,
+bbciplayer:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#ff4c4c"/><text x="24" y="32" font-size="18" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial">BBC</text></svg>`
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = {
+  country:'ALL',
+  category:'all',
+  freeOnly:false,
+  favorites: JSON.parse(localStorage.getItem('wh_fav') || '[]'),
+  theme: localStorage.getItem('wh_theme') || 'dark',
+  currentUrl:''
+};
+
+/* =========================================================
+   REFS
+   ========================================================= */
+const countryRow = $('countryRow'), catSelect = $('catSelect'), freeToggle = $('freeToggle'),
+      grid = $('grid'), countEl = $('count'), emptyEl = $('empty'),
+      viewer = $('viewer'), frame = $('frame'), vtitle = $('vtitle'),
+      vback = $('vback'), vopen = $('vopen'), themeBtn = $('themeBtn');
+
+function $(id){ return document.getElementById(id); }
+
+/* =========================================================
+   THEME
+   ========================================================= */
+function applyTheme(){
+  document.body.classList.toggle('light', state.theme === 'light');
+  themeBtn.textContent = state.theme === 'light' ? '☀️' : '🌙';
+}
+themeBtn.addEventListener('click', ()=>{
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  localStorage.setItem('wh_theme', state.theme);
+  applyTheme();
 });
 
-/* ---------- Refs ---------- */
-const grid = document.getElementById('grid');
-const countEl = document.getElementById('count');
-const emptyEl = document.getElementById('empty');
-const searchEl = document.getElementById('search');
-const viewer = document.getElementById('viewer');
-const frame = document.getElementById('frame');
-const vtitle = document.getElementById('vtitle');
-const vback = document.getElementById('vback');
-const vopen = document.getElementById('vopen');
+/* =========================================================
+   FAVORITES
+   ========================================================= */
+function isFav(name){ return state.favorites.includes(name); }
+function toggleFav(name){
+  const i = state.favorites.indexOf(name);
+  if(i >= 0) state.favorites.splice(i, 1);
+  else state.favorites.push(name);
+  localStorage.setItem('wh_fav', JSON.stringify(state.favorites));
+  render();
+}
 
-/* ---------- Render ---------- */
-function render(filter){
-  const q = (filter || '').trim().toLowerCase();
-  const shown = LIST.filter(p =>
-    !q || p.name.toLowerCase().includes(q) || p.tag.toLowerCase().includes(q)
-  );
+/* =========================================================
+   RENDER COUNTRIES
+   ========================================================= */
+function renderCountries(){
+  countryRow.innerHTML = '';
+  COUNTRIES.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (state.country === c.code ? ' active' : '');
+    b.innerHTML = `<span class="flag">${c.flag}</span>${escapeHtml(c.name)}`;
+    b.addEventListener('click', ()=>{
+      state.country = c.code;
+      renderCountries();
+      render();
+    });
+    countryRow.appendChild(b);
+  });
+}
 
+/* =========================================================
+   FILTER + RENDER LIST
+   ========================================================= */
+function filtered(){
+  return P.filter(p => {
+    if(state.country !== 'ALL' && !p.country.includes(state.country)) return false;
+    if(state.category !== 'all' && p.cat !== state.category) return false;
+    if(state.freeOnly && !p.free) return false;
+    return true;
+  }).sort((a,b)=> a.name.localeCompare(b.name));
+}
+
+function render(){
+  const list = filtered();
   grid.innerHTML = '';
-  shown.forEach(p => {
+
+  list.forEach(p => {
     const el = document.createElement('div');
     el.className = 'plat';
+
+    let iconHtml;
+    if(p.mark && p.mark.startsWith('svg:')){
+      const key = p.mark.slice(4);
+      iconHtml = SVG[key] || monoIcon(p);
+    } else {
+      iconHtml = monoIcon(p);
+    }
+
     el.innerHTML = `
-      <div class="ico" style="background:linear-gradient(135deg,${p.c},#0008)">${p.ico || p.name[0]}</div>
+      <div class="ico">${iconHtml}</div>
       <div class="meta">
         <div class="name">${escapeHtml(p.name)}</div>
-        <div class="tag">${escapeHtml(p.tag)}</div>
-      </div>`;
-    el.addEventListener('click', () => openPlatform(p));
+        <div class="sub">
+          <span class="badge ${p.free ? 'free' : 'paid'}">${p.free ? 'Free' : 'Paid'}</span>
+          <span>${escapeHtml(p.cat)}</span>
+        </div>
+      </div>
+      <button class="fav-btn ${isFav(p.name) ? 'on' : ''}" title="Favorite">★</button>`;
+
+    el.querySelector('.fav-btn').addEventListener('click', e => {
+      e.stopPropagation();
+      toggleFav(p.name);
+    });
+    el.addEventListener('click', ()=> openPlatform(p));
     grid.appendChild(el);
   });
 
-  countEl.textContent = `${shown.length} platforms`;
-  emptyEl.style.display = shown.length ? 'none' : 'block';
+  countEl.textContent = `${list.length} platform${list.length === 1 ? '' : 's'}`;
+
+  if(list.length === 0){
+    emptyEl.style.display = 'block';
+    emptyEl.textContent = state.favorites.length && state.country === 'ALL'
+      ? 'No platforms match your filters. Try changing the country or category.'
+      : 'No platforms match your filters.';
+  } else {
+    emptyEl.style.display = 'none';
+  }
+}
+
+function monoIcon(p){
+  return `<div class="ico mono" style="background:linear-gradient(135deg,${p.color},#000a);width:100%;height:100%;border-radius:0;display:flex;align-items:center;justify-content:center;">${escapeHtml(p.name[0].toUpperCase())}</div>`;
 }
 
 function escapeHtml(s){
-  return s.replace(/[&<>"']/g, m => ({
+  return String(s).replace(/[&<>"']/g, m => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[m]));
 }
 
-/* ---------- Open in in-app viewer ---------- */
-let currentUrl = '';
+/* =========================================================
+   OPEN IN VIEWER
+   ========================================================= */
 function openPlatform(p){
-  currentUrl = p.url;
+  state.currentUrl = p.url;
   vtitle.textContent = p.name;
   frame.src = p.url;
   viewer.classList.add('show');
 }
-
-vback.addEventListener('click', () => {
+vback.addEventListener('click', ()=>{
   viewer.classList.remove('show');
   frame.src = 'about:blank';
-  currentUrl = '';
+  state.currentUrl = '';
+});
+vopen.addEventListener('click', ()=>{
+  if(state.currentUrl) window.open(state.currentUrl, '_blank');
 });
 
-vopen.addEventListener('click', () => {
-  if(currentUrl) window.open(currentUrl, '_blank');
+/* =========================================================
+   FILTER CONTROLS
+   ========================================================= */
+catSelect.addEventListener('change', e=>{
+  state.category = e.target.value;
+  render();
+});
+freeToggle.addEventListener('click', ()=>{
+  state.freeOnly = !state.freeOnly;
+  freeToggle.classList.toggle('active', state.freeOnly);
+  render();
 });
 
-searchEl.addEventListener('input', e => render(e.target.value));
-
-/* ---------- Init ---------- */
-render('');
+/* =========================================================
+   INIT
+   ========================================================= */
+applyTheme();
+renderCountries();
+render();
 })();
 </script>
 </body>

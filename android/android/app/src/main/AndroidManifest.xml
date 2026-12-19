@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <application 
-        android:label="WatchHub" 
+        android:label="WatchHub 2" 
         android:theme="@style/AppTheme" 
         android:usesCleartextTraffic="true"
         android:icon="@drawable/custom_icon">

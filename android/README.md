@@ -1,4 +1,4 @@
-# WatchHub
+# WatchHub 2
 
 Built via WebToApp.
 
