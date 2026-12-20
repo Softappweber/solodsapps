@@ -1,12 +1,12 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.solods.voicebooster'
+    namespace 'com.boostvol.solods'
     compileSdk 34
     defaultConfig {
-        applicationId "com.solods.voicebooster"
+        applicationId "com.boostvol.solods"
         minSdk 21
         targetSdk 34
-        versionCode 1797792288
+        versionCode 1797793813
         versionName "1.0"
     }
     compileOptions {

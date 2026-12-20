@@ -1,2 +1,2 @@
-rootProject.name = "VoiceBooster"
+rootProject.name = "boostVol"
 include ':app'
