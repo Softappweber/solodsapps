@@ -1,12 +1,12 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.solods.videostream'
+    namespace 'com.solods.voicebooster'
     compileSdk 34
     defaultConfig {
-        applicationId "com.solods.videostream"
+        applicationId "com.solods.voicebooster"
         minSdk 21
         targetSdk 34
-        versionCode 1797719386
+        versionCode 1797792288
         versionName "1.0"
     }
     compileOptions {
